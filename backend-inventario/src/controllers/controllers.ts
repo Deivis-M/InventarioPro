@@ -48,7 +48,7 @@ export const createProduct = async (
     res: Response
 ) => {
     try {
-        const { nombre, precio, categoria, fotoBase64 } = req.body;
+        const { nombre, precio, categoria,codigoBarras, fotoBase64 } = req.body;
 
         if (!nombre || precio===undefined){
             return res.status(400).json({ mensaje: "Ingrese un nombre o precio valido " });
@@ -58,6 +58,7 @@ export const createProduct = async (
                 nombre,
                 precio:Number(precio), 
                 categoria, 
+                codigoBarras,
                 fotoBase64
             },
         });
@@ -74,7 +75,7 @@ export const updateProduct = async (
 )=>{
     try {
         const {id} = req.params;
-        const { nombre, precio, categoria, fotoBase64 } = req.body;
+        const { nombre, precio, categoria,codigoBarras, fotoBase64 } = req.body;
 
         const productoActualizado = await prisma.producto.update({
             where:{
@@ -85,6 +86,7 @@ export const updateProduct = async (
                 nombre,
                 precio:precio !== undefined ? Number(precio): undefined ,
                 categoria,
+                codigoBarras,
                 fotoBase64
             },
         });

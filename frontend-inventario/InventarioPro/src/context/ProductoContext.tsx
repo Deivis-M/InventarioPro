@@ -9,6 +9,7 @@ export type Product = {
     categoria: string 
     fotoBase64?: string | null
     createdAt: string
+    codigoBarras?:string
 }
 
 type ProductContextType = {

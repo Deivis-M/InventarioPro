@@ -1,4 +1,4 @@
-
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import React, { useState } from 'react'
 import { View, Text, TouchableOpacity, Image, Alert, TextInput, ScrollView, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@react-native-vector-icons/ionicons';
@@ -18,6 +18,9 @@ export default function NuevoPoductoScreen() {
     const [categoria, setCategoria] = useState('');
     const [fotoBase64, setFotoBase64] = useState<string | null>();
     const [guardando, setGuardando] = useState(false);
+    const [codigoBarras, setCodigoBarras] = useState('');
+    const [escanear, setEscanear] = useState(false);
+    const [permiso, solicitarPermiso] = useCameraPermissions();
 
     const formularioListo = nombre.trim() !== '' && precio !== undefined && Number.isFinite(precio);
 
@@ -58,6 +61,19 @@ export default function NuevoPoductoScreen() {
         }
 
         setGuardando(false)
+    }
+
+    const abrirEscaner = async () => {
+        if (!permiso?.granted) {
+            const resultado = await solicitarPermiso();
+
+            if (!resultado.granted) {
+                Alert.alert('Error', 'Necesitas permiso para usar la cámara');
+                return;
+            }
+        }
+
+        setEscanear(true);
     }
 
     return (
@@ -106,6 +122,29 @@ export default function NuevoPoductoScreen() {
                     </>
                 )}
             </TouchableOpacity>
+            <TextInput
+                value={codigoBarras}
+                placeholder='Código de barras'
+                editable={false}
+            />
+
+            <TouchableOpacity onPress={abrirEscaner}>
+                <Ionicons name='barcode-outline' size={22} color='black' />
+                <Text>Escanear código</Text>
+            </TouchableOpacity>
+            {escanear && (
+                <CameraView
+                    style={{ width: '100%', height: 300 }}
+                    facing='back'
+                    barcodeScannerSettings={{
+                        barcodeTypes: ['qr', 'ean13', 'ean8', 'code128', 'upc_a', 'upc_e']
+                    }}
+                    onBarcodeScanned={({ data }) => {
+                        setCodigoBarras(data);
+                        setEscanear(false);
+                    }}
+                />
+            )}
         </ScrollView>
     )
 }

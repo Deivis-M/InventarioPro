@@ -18,6 +18,7 @@ model Producto {
   precio Float
   categoria String
   fotoBase64 String? 
+  codigoBarras String?
   // ¡La clave para las fotos de lacámara!
   createdAt DateTime @default(now())
 }
